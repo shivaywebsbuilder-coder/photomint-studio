@@ -920,5 +920,564 @@
           fallbackDataUrl: null,
           aiRemovedUrl: null,
           processedUrl: null,
+processedBlob: null,
+          processedExt: 'jpg',
+          status: 'ready',
+          errorMsg: '',
+          viewMode: 'auto',
+          crop: { zoom: 1, panX: 0, panY: 0 },
+          bgMode: bgModeSelect.value,
+          bgColor: customBgColor.value,
+          manualBgEnabled: false,
+          manualTolerance: 28,
+          manualFeather: 18,
+        });
+        added++;
+      }
 
-  
+      if (rejected > 0) showToast(`${rejected} unsupported file(s) skipped.`, 'error');
+      if (added > 0) {
+        showToast(`Added ${added} photo${added > 1 ? 's' : ''}.`, 'success');
+        renderGrid();
+        document.getElementById('workspace').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    window.handleCardImgError = async function(imgEl, id) {
+      if (imgEl.dataset.retried) return;
+      imgEl.dataset.retried = '1';
+      const p = state.photos.find(x => x.id === id);
+      if (!p || !p.file) return;
+      try {
+        if (!p.fallbackDataUrl) p.fallbackDataUrl = await fileToDataUrl(p.file);
+        imgEl.src = p.fallbackDataUrl;
+      } catch (_) {}
+    };
+
+    function renderGrid() {
+      const count = state.photos.length;
+      photoCountText.textContent = `${count} Photo${count === 1 ? '' : 's'} Loaded`;
+      emptyState.classList.toggle('hidden', count > 0);
+      photosGrid.innerHTML = '';
+
+      state.photos.forEach((p, idx) => {
+        const showProcessed = (p.viewMode === 'processed' || (p.viewMode === 'auto' && p.processedUrl)) && p.processedUrl;
+        const previewSrc = showProcessed ? p.processedUrl : (p.fallbackDataUrl || p.originalUrl);
+
+        const badgeStyles = {
+          ready: 'bg-slate-100 text-slate-700',
+          queued: 'bg-indigo-100 text-indigo-700',
+          processing: 'bg-blue-100 text-blue-700 animate-pulse',
+          done: 'bg-emerald-100 text-emerald-700',
+          error: 'bg-rose-100 text-rose-700',
+        };
+        const badgeLabel = { ready: 'Ready', queued: 'Queued', processing: 'Processing…', done: 'Done', error: 'Error' };
+
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col';
+        card.innerHTML = `
+          <div class="relative checkerboard aspect-[4/5] w-full overflow-hidden flex items-center justify-center bg-slate-100">
+            <img src="${previewSrc}" alt="${escapeHtml(p.name)}" onerror="handleCardImgError(this, '${p.id}')" class="w-full h-full object-contain" />
+            <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold shadow-sm ${badgeStyles[p.status]}">${badgeLabel[p.status]}</span>
+            ${p.processedUrl ? `
+              <button type="button" onclick="toggleCardPreview('${p.id}')" class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-900/75 text-white text-[11px] font-semibold">
+                ${showProcessed ? 'Show Original' : 'Show Processed'}
+              </button>
+            ` : ''}
+          </div>
+          <div class="p-3.5 flex-1 flex flex-col gap-2.5">
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-slate-800 truncate">${idx + 1}. ${escapeHtml(p.name)}</p>
+              <p class="text-[11px] text-slate-500">${formatBytes(p.size)} ${p.processedBlob ? `• Output: ${formatBytes(p.processedBlob.size)}` : ''}</p>
+              ${p.errorMsg ? `<p class="text-[11px] text-rose-600 font-medium mt-1">${escapeHtml(p.errorMsg)}</p>` : ''}
+            </div>
+            <div class="mt-auto grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-100">
+              <button type="button" onclick="openEditModal('${p.id}')" class="col-span-2 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">Edit Crop / Background</button>
+              <button type="button" onclick="processSinglePhoto('${p.id}')" ${state.isProcessing ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-50 text-slate-700 text-xs font-semibold">${p.status === 'error' ? 'Retry' : 'Process'}</button>
+              <button type="button" onclick="downloadSinglePhoto('${p.id}')" ${!p.processedBlob ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold">Download</button>
+              <button type="button" onclick="removePhoto('${p.id}')" class="col-span-2 px-2.5 py-1 rounded-xl text-rose-600 hover:bg-rose-50 text-[11px] font-semibold">Remove</button>
+            </div>
+          </div>
+        `;
+        photosGrid.appendChild(card);
+      });
+    }
+
+    function toggleCardPreview(id) {
+      const p = state.photos.find(x => x.id === id);
+      if (!p || !p.processedUrl) return;
+      const currentlyProcessed = (p.viewMode === 'processed' || (p.viewMode === 'auto' && p.processedUrl));
+      p.viewMode = currentlyProcessed ? 'original' : 'processed';
+      renderGrid();
+    }
+
+    function removePhoto(id) {
+      const idx = state.photos.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const p = state.photos[idx];
+      if (p.originalUrl) URL.revokeObjectURL(p.originalUrl);
+      if (p.aiRemovedUrl) URL.revokeObjectURL(p.aiRemovedUrl);
+      if (p.processedUrl) URL.revokeObjectURL(p.processedUrl);
+      state.photos.splice(idx, 1);
+      renderGrid();
+    }
+
+    function clearAllPhotos() {
+      if (state.isProcessing) cancelProcessingQueue();
+      state.photos.forEach(p => {
+        if (p.originalUrl) URL.revokeObjectURL(p.originalUrl);
+        if (p.aiRemovedUrl) URL.revokeObjectURL(p.aiRemovedUrl);
+        if (p.processedUrl) URL.revokeObjectURL(p.processedUrl);
+      });
+      state.photos = [];
+      progressPanel.classList.add('hidden');
+      renderGrid();
+      showToast('Workspace cleared and memory released.', 'info');
+    }
+
+    function setProgress(text, percent) {
+      progressPanel.classList.remove('hidden');
+      progressStatusText.textContent = text;
+      const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+      progressPercentText.textContent = `${clamped}%`;
+      progressBarFill.style.width = `${clamped}%`;
+    }
+
+    function loadImageElement(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('Failed to decode image.'));
+        img.src = src;
+      });
+    }
+
+    function createWorkingCanvas(img, maxDim) {
+      let { naturalWidth: w, naturalHeight: h } = img;
+      if (Math.max(w, h) > maxDim) {
+        const scale = maxDim / Math.max(w, h);
+        w = Math.round(w * scale);
+        h = Math.round(h * scale);
+      }
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      return c;
+    }
+
+    async function loadAiBackgroundRemover(onProgress) {
+      if (state.aiModule) return state.aiModule;
+      if (onProgress) onProgress('Downloading AI background removal module…', 10);
+      const mod = await import('https://esm.sh/@imgly/background-removal@1.4.5');
+      state.aiModule = mod;
+      return mod;
+    }
+
+    async function executeAiBgRemoval(photo, onProgress) {
+      const mod = await loadAiBackgroundRemover(onProgress);
+      const removeBackground = mod.removeBackground || mod.default;
+      if (typeof removeBackground !== 'function') throw new Error('AI module missing removeBackground.');
+      const maxDim = parseInt(maxResSelect.value, 10) || 1600;
+      const img = await loadImageElement(photo.originalUrl);
+      const workCanvas = createWorkingCanvas(img, maxDim);
+      const inputBlob = await new Promise(res => workCanvas.toBlob(res, 'image/png'));
+      const resultBlob = await removeBackground(inputBlob, {
+        progress: (key, current, total) => {
+          if (total > 0 && onProgress) {
+            const pct = Math.round((current / total) * 100);
+            onProgress(`AI Model (${key}): ${pct}%`, pct);
+          }
+        }
+      });
+      if (photo.aiRemovedUrl) URL.revokeObjectURL(photo.aiRemovedUrl);
+      photo.aiRemovedUrl = URL.createObjectURL(resultBlob);
+      return photo.aiRemovedUrl;
+    }
+
+    function applyManualColorKey(canvas, tolerance = 28, feather = 18) {
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const { width, height } = canvas;
+      const imgData = ctx.getImageData(0, 0, width, height);
+      const data = imgData.data;
+      const samplePts = [[2, 2], [Math.max(0, width - 3), 2], [Math.floor(width / 2), 2]];
+      let sr = 0, sg = 0, sb = 0;
+      samplePts.forEach(([x, y]) => {
+        const i = (y * width + x) * 4;
+        sr += data[i]; sg += data[i + 1]; sb += data[i + 2];
+      });
+      sr /= samplePts.length; sg /= samplePts.length; sb /= samplePts.length;
+      for (let i = 0; i < data.length; i += 4) {
+        const dist = Math.hypot(data[i] - sr, data[i + 1] - sg, data[i + 2] - sb);
+        if (dist < tolerance) data[i + 3] = 0;
+        else if (dist < tolerance + feather && feather > 0) data[i + 3] = Math.round(data[i + 3] * ((dist - tolerance) / feather));
+      }
+      ctx.putImageData(imgData, 0, 0);
+      return canvas;
+    }
+
+    async function embedJpegDpi(blob, dpi = 300) {
+      const buf = new Uint8Array(await blob.arrayBuffer());
+      if (buf.length > 20 && buf[0] === 0xFF && buf[1] === 0xD8 && buf[2] === 0xFF && buf[3] === 0xE0) {
+        buf[13] = 1;
+        buf[14] = (dpi >> 8) & 0xFF; buf[15] = dpi & 0xFF;
+        buf[16] = (dpi >> 8) & 0xFF; buf[17] = dpi & 0xFF;
+        return new Blob([buf], { type: 'image/jpeg' });
+      }
+      return blob;
+    }
+
+    async function renderProcessedBlob(photo, opts = {}) {
+      const { width: targetW, height: targetH } = getTargetDimensions();
+      const format = exportFormatSelect.value;
+      const bgMode = opts.bgMode || photo.bgMode || bgModeSelect.value;
+      const bgColor = opts.bgColor || photo.bgColor || customBgColor.value;
+      const crop = opts.crop || photo.crop;
+      const useManual = opts.manualBgEnabled ?? photo.manualBgEnabled;
+      const tol = opts.manualTolerance ?? photo.manualTolerance;
+      const feather = opts.manualFeather ?? photo.manualFeather;
+
+      const sourceUrl = (bgMode !== 'original' && photo.aiRemovedUrl) ? photo.aiRemovedUrl : photo.originalUrl;
+      const img = await loadImageElement(sourceUrl);
+      const maxDim = parseInt(maxResSelect.value, 10) || 1600;
+      const workCanvas = createWorkingCanvas(img, maxDim);
+      if (bgMode !== 'original' && !photo.aiRemovedUrl && useManual) applyManualColorKey(workCanvas, tol, feather);
+
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = targetW; outCanvas.height = targetH;
+      const ctx = outCanvas.getContext('2d');
+
+      if (bgMode === 'white') { ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, targetW, targetH); }
+      else if (bgMode === 'custom') { ctx.fillStyle = bgColor; ctx.fillRect(0, 0, targetW, targetH); }
+      else if (bgMode === 'transparent' && format === 'jpeg') { ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, targetW, targetH); }
+
+      const coverScale = Math.max(targetW / workCanvas.width, targetH / workCanvas.height);
+      const drawW = workCanvas.width * coverScale * crop.zoom;
+      const drawH = workCanvas.height * coverScale * crop.zoom;
+      const drawX = (targetW - drawW) / 2 + crop.panX;
+      const drawY = (targetH - drawH) / 2 + crop.panY;
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(workCanvas, drawX, drawY, drawW, drawH);
+
+      const mime = format === 'png' ? 'image/png' : 'image/jpeg';
+      let blob = await new Promise(res => outCanvas.toBlob(res, mime, 0.95));
+      if (!blob) throw new Error('Canvas export failed.');
+      if (mime === 'image/jpeg') blob = await embedJpegDpi(blob, DPI);
+      return { blob, ext: format === 'png' ? 'png' : 'jpg' };
+    }
+
+    async function processSinglePhoto(id) {
+      if (state.isProcessing) return;
+      const photo = state.photos.find(x => x.id === id);
+      if (!photo) return;
+      state.isProcessing = true;
+      btnProcessAll.disabled = true;
+      photo.status = 'processing';
+      photo.errorMsg = '';
+      renderGrid();
+      try {
+        if (autoAiBgToggle.checked && bgModeSelect.value !== 'original' && !photo.aiRemovedUrl) {
+          await executeAiBgRemoval(photo, (msg, pct) => setProgress(msg, pct));
+        }
+        photo.bgMode = bgModeSelect.value;
+        photo.bgColor = customBgColor.value;
+        const { blob, ext } = await renderProcessedBlob(photo);
+        if (photo.processedUrl) URL.revokeObjectURL(photo.processedUrl);
+        photo.processedBlob = blob; photo.processedExt = ext; photo.processedUrl = URL.createObjectURL(blob);
+        photo.status = 'done'; photo.viewMode = 'processed';
+        setProgress(`Completed ${photo.name}`, 100);
+        showToast(`Processed ${photo.name}`, 'success');
+      } catch (err) {
+        photo.status = 'error'; photo.errorMsg = err.message || 'Processing failed.';
+        showToast(`Error on ${photo.name}: ${photo.errorMsg}`, 'error');
+      } finally {
+        state.isProcessing = false; btnProcessAll.disabled = false; renderGrid();
+      }
+    }
+
+    async function processAllPhotos() {
+      if (state.isProcessing || state.photos.length === 0) {
+        if (state.photos.length === 0) showToast('Upload at least one photo first.', 'warning');
+        return;
+      }
+      state.isProcessing = true; state.cancelRequested = false;
+      btnProcessAll.disabled = true; btnCancelQueue.classList.remove('hidden');
+      const total = state.photos.length;
+      state.photos.forEach(p => { p.status = 'queued'; p.errorMsg = ''; });
+      renderGrid();
+      let doneCount = 0, errCount = 0;
+
+      for (let i = 0; i < total; i++) {
+        if (state.cancelRequested) { showToast('Processing queue canceled.', 'warning'); break; }
+        const photo = state.photos[i];
+        photo.status = 'processing'; renderGrid();
+        try {
+          setProgress(`Processing ${i + 1} of ${total}: ${photo.name}`, (i / total) * 100);
+          if (autoAiBgToggle.checked && bgModeSelect.value !== 'original' && !photo.aiRemovedUrl) {
+            await executeAiBgRemoval(photo, (msg, pct) => setProgress(`[${i + 1}/${total}] ${msg}`, (i / total) * 100 + (pct / total) * 0.7));
+          }
+          photo.bgMode = bgModeSelect.value; photo.bgColor = customBgColor.value;
+          const { blob, ext } = await renderProcessedBlob(photo);
+          if (photo.processedUrl) URL.revokeObjectURL(photo.processedUrl);
+          photo.processedBlob = blob; photo.processedExt = ext; photo.processedUrl = URL.createObjectURL(blob);
+          photo.status = 'done'; photo.viewMode = 'processed'; doneCount++;
+        } catch (err) {
+          photo.status = 'error'; photo.errorMsg = err.message || 'Processing failed.'; errCount++;
+        }
+        renderGrid();
+      }
+      state.isProcessing = false; btnProcessAll.disabled = false; btnCancelQueue.classList.add('hidden');
+      setProgress(`Done: ${doneCount} succeeded${errCount ? `, ${errCount} failed` : ''}`, 100);
+      showToast(`Finished processing ${doneCount} photo(s).`, errCount ? 'warning' : 'success');
+    }
+
+    function cancelProcessingQueue() { state.cancelRequested = true; }
+
+    function getOutputFilename(photo, index) {
+      const ext = photo.processedExt || (exportFormatSelect.value === 'png' ? 'png' : 'jpg');
+      if (namingModeSelect.value === 'sequential') return `Person-${String(index + 1).padStart(2, '0')}.${ext}`;
+      return `${photo.name.replace(/\.[^/.]+$/, '')}_passport.${ext}`;
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function downloadSinglePhoto(id) {
+      const idx = state.photos.findIndex(x => x.id === id);
+      if (idx === -1 || !state.photos[idx].processedBlob) return;
+      triggerBlobDownload(state.photos[idx].processedBlob, getOutputFilename(state.photos[idx], idx));
+    }
+
+    async function downloadAllAsZip() {
+      const ready = state.photos.map((p, i) => ({ photo: p, index: i })).filter(x => x.photo.processedBlob);
+      if (!ready.length) { showToast('No processed photos yet.', 'warning'); return; }
+      btnDownloadZip.disabled = true;
+      try {
+        const zip = new JSZip();
+        const used = new Set();
+        ready.forEach(({ photo, index }) => {
+          let fname = getOutputFilename(photo, index);
+          if (used.has(fname)) {
+            const parts = fname.split('.'); const ext = parts.pop();
+            fname = `${parts.join('.')}_${index + 1}.${ext}`;
+          }
+          used.add(fname);
+          zip.file(fname, photo.processedBlob);
+        });
+        const zipBlob = await zip.generateAsync({ type: 'blob' }, meta => setProgress(`Creating ZIP: ${Math.round(meta.percent)}%`, meta.percent));
+        triggerBlobDownload(zipBlob, 'PhotoMint-Passport-Photos.zip');
+        showToast(`Downloaded ZIP with ${ready.length} separate photo(s).`, 'success');
+      } catch (err) {
+        showToast('ZIP failed: ' + err.message, 'error');
+      } finally {
+        btnDownloadZip.disabled = false;
+      }
+          }
+  // Modal logic
+    const editModal = document.getElementById('edit-modal');
+    const editCanvas = document.getElementById('edit-canvas');
+    const editCtx = editCanvas.getContext('2d');
+    const modalZoom = document.getElementById('modal-zoom');
+    const modalPanX = document.getElementById('modal-panx');
+    const modalPanY = document.getElementById('modal-pany');
+    const modalZoomVal = document.getElementById('modal-zoom-val');
+    const modalPanXVal = document.getElementById('modal-panx-val');
+    const modalPanYVal = document.getElementById('modal-pany-val');
+    const modalShowGuide = document.getElementById('modal-show-guide');
+    const modalBgMode = document.getElementById('modal-bg-mode');
+    const modalBgColorWrap = document.getElementById('modal-bg-color-wrap');
+    const modalBgColor = document.getElementById('modal-bg-color');
+    const modalManualEnable = document.getElementById('modal-manual-enable');
+    const modalTolerance = document.getElementById('modal-tolerance');
+    const modalFeather = document.getElementById('modal-feather');
+    const modalToleranceVal = document.getElementById('modal-tolerance-val');
+    const modalFeatherVal = document.getElementById('modal-feather-val');
+    const modalAiStatus = document.getElementById('modal-ai-status');
+    const modalAiBtn = document.getElementById('modal-ai-btn');
+    let modalWorkCanvas = null;
+
+    async function openEditModal(id) {
+      const photo = state.photos.find(x => x.id === id);
+      if (!photo) return;
+      state.activeEditId = id;
+      state.modalDraft = {
+        crop: { ...photo.crop },
+        bgMode: photo.bgMode || bgModeSelect.value,
+        bgColor: photo.bgColor || customBgColor.value,
+        manualBgEnabled: photo.manualBgEnabled,
+        manualTolerance: photo.manualTolerance,
+        manualFeather: photo.manualFeather,
+      };
+      document.getElementById('modal-filename').textContent = photo.name;
+      modalZoom.value = state.modalDraft.crop.zoom;
+      modalPanX.value = state.modalDraft.crop.panX;
+      modalPanY.value = state.modalDraft.crop.panY;
+      modalZoomVal.textContent = `${Number(modalZoom.value).toFixed(2)}×`;
+      modalPanXVal.textContent = modalPanX.value;
+      modalPanYVal.textContent = modalPanY.value;
+      modalBgMode.value = state.modalDraft.bgMode;
+      modalBgColor.value = state.modalDraft.bgColor;
+      modalBgColorWrap.classList.toggle('hidden', modalBgMode.value !== 'custom');
+      modalManualEnable.checked = state.modalDraft.manualBgEnabled;
+      modalTolerance.value = state.modalDraft.manualTolerance;
+      modalFeather.value = state.modalDraft.manualFeather;
+      modalToleranceVal.textContent = modalTolerance.value;
+      modalFeatherVal.textContent = modalFeather.value;
+      modalAiStatus.classList.add('hidden');
+      editModal.classList.remove('hidden');
+      await refreshModalSourceCanvas(photo);
+      drawEditCanvas();
+    }
+
+    async function refreshModalSourceCanvas(photo) {
+      const src = (state.modalDraft.bgMode !== 'original' && photo.aiRemovedUrl) ? photo.aiRemovedUrl : photo.originalUrl;
+      const img = await loadImageElement(src);
+      modalWorkCanvas = createWorkingCanvas(img, 900);
+      if (state.modalDraft.bgMode !== 'original' && !photo.aiRemovedUrl && state.modalDraft.manualBgEnabled) {
+        applyManualColorKey(modalWorkCanvas, state.modalDraft.manualTolerance, state.modalDraft.manualFeather);
+      }
+    }
+
+    function drawEditCanvas() {
+      if (!modalWorkCanvas || !state.modalDraft) return;
+      const { width: targetW, height: targetH } = getTargetDimensions();
+      const scale = Math.min(1, 380 / targetH);
+      editCanvas.width = Math.round(targetW * scale); editCanvas.height = Math.round(targetH * scale);
+      const cw = editCanvas.width, ch = editCanvas.height;
+      editCtx.clearRect(0, 0, cw, ch);
+      const { bgMode, bgColor, crop } = state.modalDraft;
+      if (bgMode === 'white') { editCtx.fillStyle = '#FFFFFF'; editCtx.fillRect(0, 0, cw, ch); }
+      else if (bgMode === 'custom') { editCtx.fillStyle = bgColor; editCtx.fillRect(0, 0, cw, ch); }
+      const coverScale = Math.max(cw / modalWorkCanvas.width, ch / modalWorkCanvas.height);
+      const drawW = modalWorkCanvas.width * coverScale * crop.zoom;
+      const drawH = modalWorkCanvas.height * coverScale * crop.zoom;
+      editCtx.drawImage(modalWorkCanvas, (cw - drawW) / 2 + crop.panX * scale, (ch - drawH) / 2 + crop.panY * scale, drawW, drawH);
+      if (modalShowGuide.checked) {
+        editCtx.save();
+        editCtx.strokeStyle = 'rgba(79, 70, 229, 0.7)'; editCtx.lineWidth = 1.5; editCtx.setLineDash([5, 4]);
+        editCtx.beginPath(); editCtx.ellipse(cw / 2, ch * 0.44, cw * 0.25, ch * 0.28, 0, 0, Math.PI * 2); editCtx.stroke();
+        editCtx.restore();
+      }
+    }
+
+    function resetModalCrop() {
+      state.modalDraft.crop = { zoom: 1, panX: 0, panY: 0 };
+      modalZoom.value = 1; modalPanX.value = 0; modalPanY.value = 0;
+      modalZoomVal.textContent = '1.00×'; modalPanXVal.textContent = '0'; modalPanYVal.textContent = '0';
+      drawEditCanvas();
+    }
+
+    modalZoom.addEventListener('input', () => { state.modalDraft.crop.zoom = parseFloat(modalZoom.value); modalZoomVal.textContent = `${state.modalDraft.crop.zoom.toFixed(2)}×`; drawEditCanvas(); });
+    modalPanX.addEventListener('input', () => { state.modalDraft.crop.panX = parseInt(modalPanX.value, 10); modalPanXVal.textContent = modalPanX.value; drawEditCanvas(); });
+    modalPanY.addEventListener('input', () => { state.modalDraft.crop.panY = parseInt(modalPanY.value, 10); modalPanYVal.textContent = modalPanY.value; drawEditCanvas(); });
+    modalShowGuide.addEventListener('change', drawEditCanvas);
+    modalBgMode.addEventListener('change', async () => {
+      state.modalDraft.bgMode = modalBgMode.value;
+      modalBgColorWrap.classList.toggle('hidden', modalBgMode.value !== 'custom');
+      const photo = state.photos.find(x => x.id === state.activeEditId);
+      if (photo) await refreshModalSourceCanvas(photo);
+      drawEditCanvas();
+    });
+    modalBgColor.addEventListener('input', () => { state.modalDraft.bgColor = modalBgColor.value; drawEditCanvas(); });
+    modalManualEnable.addEventListener('change', async () => {
+      state.modalDraft.manualBgEnabled = modalManualEnable.checked;
+      const photo = state.photos.find(x => x.id === state.activeEditId);
+      if (photo) await refreshModalSourceCanvas(photo);
+      drawEditCanvas();
+    });
+    modalTolerance.addEventListener('input', async () => {
+      state.modalDraft.manualTolerance = parseInt(modalTolerance.value, 10); modalToleranceVal.textContent = modalTolerance.value;
+      const photo = state.photos.find(x => x.id === state.activeEditId);
+      if (photo && state.modalDraft.manualBgEnabled) { await refreshModalSourceCanvas(photo); drawEditCanvas(); }
+    });
+    modalFeather.addEventListener('input', async () => {
+      state.modalDraft.manualFeather = parseInt(modalFeather.value, 10); modalFeatherVal.textContent = modalFeather.value;
+      const photo = state.photos.find(x => x.id === state.activeEditId);
+      if (photo && state.modalDraft.manualBgEnabled) { await refreshModalSourceCanvas(photo); drawEditCanvas(); }
+    });
+
+    function startDrag(x, y) { if (!state.modalDraft) return; state.isDragging = true; state.dragStartX = x; state.dragStartY = y; state.dragOriginPanX = state.modalDraft.crop.panX; state.dragOriginPanY = state.modalDraft.crop.panY; }
+    function moveDrag(x, y) {
+      if (!state.isDragging || !state.modalDraft) return;
+      state.modalDraft.crop.panX = Math.max(-500, Math.min(500, state.dragOriginPanX + Math.round(x - state.dragStartX)));
+      state.modalDraft.crop.panY = Math.max(-500, Math.min(500, state.dragOriginPanY + Math.round(y - state.dragStartY)));
+      modalPanX.value = state.modalDraft.crop.panX; modalPanY.value = state.modalDraft.crop.panY;
+      modalPanXVal.textContent = modalPanX.value; modalPanYVal.textContent = modalPanY.value;
+      drawEditCanvas();
+    }
+    function endDrag() { state.isDragging = false; }
+
+    editCanvas.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
+    window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+    window.addEventListener('mouseup', endDrag);
+    editCanvas.addEventListener('touchstart', e => { if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    editCanvas.addEventListener('touchmove', e => { if (state.isDragging && e.touches.length === 1) { e.preventDefault(); moveDrag(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
+    editCanvas.addEventListener('touchend', endDrag);
+
+    async function runAiBgRemovalInModal() {
+      const photo = state.photos.find(x => x.id === state.activeEditId);
+      if (!photo) return;
+      modalAiBtn.disabled = true;
+      modalAiStatus.className = 'rounded-xl px-3 py-2 text-xs font-medium border bg-indigo-50 border-indigo-200 text-indigo-800';
+      modalAiStatus.textContent = 'Initializing local AI background removal…';
+      modalAiStatus.classList.remove('hidden');
+      try {
+        await executeAiBgRemoval(photo, msg => { modalAiStatus.textContent = msg; });
+        if (state.modalDraft.bgMode === 'original') { state.modalDraft.bgMode = 'white'; modalBgMode.value = 'white'; }
+        await refreshModalSourceCanvas(photo); drawEditCanvas();
+        modalAiStatus.className = 'rounded-xl px-3 py-2 text-xs font-medium border bg-emerald-50 border-emerald-200 text-emerald-800';
+        modalAiStatus.textContent = 'AI background removal complete.';
+      } catch (err) {
+        modalAiStatus.className = 'rounded-xl px-3 py-2 text-xs font-medium border bg-rose-50 border-rose-200 text-rose-800';
+        modalAiStatus.textContent = `AI model unavailable (${err.message}). Use Manual Bg Removal fallback.`;
+      } finally { modalAiBtn.disabled = false; }
+    }
+
+    async function saveEditModal() {
+      const photo = state.photos.find(x => x.id === state.activeEditId);
+      if (!photo || !state.modalDraft) return;
+      Object.assign(photo, {
+        crop: { ...state.modalDraft.crop },
+        bgMode: state.modalDraft.bgMode,
+        bgColor: state.modalDraft.bgColor,
+        manualBgEnabled: state.modalDraft.manualBgEnabled,
+        manualTolerance: state.modalDraft.manualTolerance,
+        manualFeather: state.modalDraft.manualFeather,
+      });
+      try {
+        const { blob, ext } = await renderProcessedBlob(photo);
+        if (photo.processedUrl) URL.revokeObjectURL(photo.processedUrl);
+        photo.processedBlob = blob; photo.processedExt = ext; photo.processedUrl = URL.createObjectURL(blob);
+        photo.status = 'done'; photo.viewMode = 'processed';
+        showToast(`Saved edits for ${photo.name}`, 'success');
+      } catch (err) { showToast(`Failed to save: ${err.message}`, 'error'); }
+      closeEditModal(); renderGrid();
+    }
+
+    function closeEditModal() { editModal.classList.add('hidden'); state.activeEditId = null; state.modalDraft = null; }
+
+    function openInfoModal(type) {
+      const title = document.getElementById('info-modal-title');
+      const body = document.getElementById('info-modal-body');
+      const map = {
+        privacy: ['Privacy Policy', '<p>PhotoMint Studio runs 100% locally in your browser with zero server uploads.</p>'],
+        terms: ['Terms of Use', '<p>Provided free as-is. Verify official passport rules before printing.</p>'],
+        contact: ['Contact', '<p>Static client-side app hosted on GitHub Pages / Cloudflare Pages.</p>'],
+      };
+      [title.textContent, body.innerHTML] = map[type] || map.privacy;
+      document.getElementById('info-modal').classList.remove('hidden');
+    }
+    function closeInfoModal() { document.getElementById('info-modal').classList.add('hidden'); }
+
+    updateDimsDisplay();
+    renderGrid();
+  </script>
+</body>
+</html>
