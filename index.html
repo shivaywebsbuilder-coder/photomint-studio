@@ -6,13 +6,10 @@
   <title>PhotoMint Studio — Your Photos. Perfectly Sized. Ready to Print.</title>
   <meta name="description" content="Free, private, 100% browser-based passport photo maker. Remove backgrounds, crop to exact passport sizes (35x45mm, 2x2in), embed 300 DPI, and download individually or as ZIP." />
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Font: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- JSZip for real client-side ZIP generation -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
   <script>
@@ -21,17 +18,8 @@
         extend: {
           fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
           colors: {
-            brand: {
-              50: '#EEF2FF',
-              100: '#E0E7FF',
-              500: '#4F46E5',
-              600: '#4338CA',
-              700: '#3730A3',
-            },
-            accent: {
-              500: '#2563EB',
-              600: '#1D4ED8',
-            }
+            brand: { 50: '#EEF2FF', 100: '#E0E7FF', 500: '#4F46E5', 600: '#4338CA', 700: '#3730A3' },
+            accent: { 500: '#2563EB', 600: '#1D4ED8' }
           }
         }
       }
@@ -61,23 +49,16 @@
       background-color: #EEF2FF !important;
       transform: scale(1.01);
     }
-    input[type="range"] {
-      accent-color: #4F46E5;
-    }
-    .modal-backdrop {
-      background-color: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(4px);
-    }
+    input[type="range"] { accent-color: #4F46E5; }
+    .modal-backdrop { background-color: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px); }
     details summary::-webkit-details-marker { display: none; }
     details[open] summary svg.chevron { transform: rotate(180deg); }
   </style>
 </head>
 <body class="font-sans antialiased text-slate-900 bg-slate-50 selection:bg-indigo-100 selection:text-indigo-900">
 
-  <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
-  <!-- Sticky Navigation Bar -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
       <a href="#top" class="flex items-center gap-2 min-w-0 group focus:outline-none">
@@ -113,37 +94,24 @@
     </div>
   </header>
 
-  <input id="file-input" type="file" multiple accept="image/jpeg,image/jpg,image/png,image/webp" class="hidden" />
+  <input id="file-input" type="file" multiple accept="image/*,.jpg,.jpeg,.png,.webp" class="hidden" />
 
   <main id="top">
-    <!-- Hero Section -->
     <section class="relative overflow-hidden pt-9 pb-12 sm:pt-14 sm:pb-16 border-b border-slate-200/70 bg-gradient-to-b from-white to-slate-50">
       <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-semibold mb-5">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-          </svg>
           100% Client-Side • Zero Server Uploads • Free Forever
         </div>
-
         <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight mb-3">
           Create Perfect Passport Photos in <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-blue-600">Seconds.</span>
         </h1>
-        <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto mb-2">
-          Your Photos. Perfectly Sized. Ready to Print.
-        </p>
+        <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto mb-2">Your Photos. Perfectly Sized. Ready to Print.</p>
         <p class="text-sm sm:text-base text-slate-500 max-w-2xl mx-auto mb-7">
           Upload multiple photos, remove backgrounds locally in your browser, crop to exact 300 DPI passport dimensions, and download each photo individually or together in a ZIP.
         </p>
 
         <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mb-7">
-          <button type="button" onclick="triggerFileInput()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-base font-semibold shadow-lg shadow-indigo-600/20 transition">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="17 8 12 3 7 8" />
-              <line x1="12" y1="3" x2="12" y2="15" />
-            </svg>
+          <button type="button" onclick="triggerFileInput()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-base font-semibold shadow-lg shadow-indigo-600/20 transition">
             Upload Photos
           </button>
           <a href="#workspace" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-base font-semibold shadow-sm transition">
@@ -152,45 +120,26 @@
         </div>
 
         <div id="drop-zone" class="max-w-3xl mx-auto rounded-3xl border-2 border-dashed border-slate-300 bg-white p-6 sm:p-10 transition-all cursor-pointer hover:border-indigo-400 hover:bg-indigo-50/30 shadow-sm" onclick="triggerFileInput()">
-          <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 mx-auto flex items-center justify-center mb-3">
-            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-              <circle cx="8.5" cy="8.5" r="1.5" />
-              <polyline points="21 15 16 10 5 21" />
-            </svg>
-          </div>
           <p class="text-sm sm:text-base font-semibold text-slate-800 mb-1">
             Drag &amp; drop photos here, or <span class="text-indigo-600 underline underline-offset-2">browse files</span>
           </p>
-          <p class="text-xs sm:text-sm text-slate-500">
-            Supports <strong>JPG, JPEG, PNG, WEBP</strong> • Upload 1, 10, 50+ photos at once • Android gallery friendly
-          </p>
+          <p class="text-xs sm:text-sm text-slate-500">Supports <strong>JPG, JPEG, PNG, WEBP</strong> • Android gallery friendly</p>
         </div>
       </div>
     </section>
 
-    <!-- 7-Step Workflow -->
     <section class="py-4 bg-white border-b border-slate-200/70">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-xs font-medium text-slate-600">
-          <span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 font-semibold">1. Upload Photos</span>
-          <span class="text-slate-300">→</span>
-          <span class="px-2.5 py-1 rounded-full bg-slate-100">2. Preview</span>
-          <span class="text-slate-300">→</span>
-          <span class="px-2.5 py-1 rounded-full bg-slate-100">3. Remove Background</span>
-          <span class="text-slate-300">→</span>
-          <span class="px-2.5 py-1 rounded-full bg-slate-100">4. Choose Size</span>
-          <span class="text-slate-300">→</span>
-          <span class="px-2.5 py-1 rounded-full bg-slate-100">5. Adjust Crop</span>
-          <span class="text-slate-300">→</span>
-          <span class="px-2.5 py-1 rounded-full bg-slate-100">6. Process Queue</span>
-          <span class="text-slate-300">→</span>
-          <span class="px-2.5 py-1 rounded-full bg-slate-100">7. Download / ZIP</span>
-        </div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-xs font-medium text-slate-600">
+        <span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 font-semibold">1. Upload Photos</span>
+        <span class="text-slate-300">→</span><span class="px-2.5 py-1 rounded-full bg-slate-100">2. Preview</span>
+        <span class="text-slate-300">→</span><span class="px-2.5 py-1 rounded-full bg-slate-100">3. Remove Background</span>
+        <span class="text-slate-300">→</span><span class="px-2.5 py-1 rounded-full bg-slate-100">4. Choose Size</span>
+        <span class="text-slate-300">→</span><span class="px-2.5 py-1 rounded-full bg-slate-100">5. Adjust Crop</span>
+        <span class="text-slate-300">→</span><span class="px-2.5 py-1 rounded-full bg-slate-100">6. Process Queue</span>
+        <span class="text-slate-300">→</span><span class="px-2.5 py-1 rounded-full bg-slate-100">7. Download / ZIP</span>
       </div>
     </section>
 
-    <!-- Studio Workspace -->
     <section id="workspace" class="py-10 sm:py-12">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
@@ -204,12 +153,11 @@
           </div>
         </div>
 
-        <!-- Global Controls -->
         <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-5">
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="space-y-1.5">
               <label for="preset-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Passport Size</label>
-              <select id="preset-select" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <select id="preset-select" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-800">
                 <option value="35x45">35 × 45 mm (413 × 531 px @ 300 DPI)</option>
                 <option value="2x2">2 × 2 inches (600 × 600 px @ 300 DPI)</option>
                 <option value="custom_px">Custom Pixels (W × H)</option>
@@ -219,11 +167,11 @@
               <div id="custom-size-inputs" class="hidden grid-cols-2 gap-2 pt-1.5">
                 <div>
                   <label id="custom-w-label" class="block text-[11px] font-medium text-slate-500">Width</label>
-                  <input id="custom-w" type="number" min="1" step="any" value="413" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+                  <input id="custom-w" type="number" min="1" step="any" value="413" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm" />
                 </div>
                 <div>
                   <label id="custom-h-label" class="block text-[11px] font-medium text-slate-500">Height</label>
-                  <input id="custom-h" type="number" min="1" step="any" value="531" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+                  <input id="custom-h" type="number" min="1" step="any" value="531" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm" />
                 </div>
               </div>
               <p id="resolved-dims-text" class="text-[11px] font-medium text-indigo-600">Output: 413 × 531 px (300 DPI)</p>
@@ -231,18 +179,18 @@
 
             <div class="space-y-1.5">
               <label for="bg-mode-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Background Mode</label>
-              <select id="bg-mode-select" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <select id="bg-mode-select" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-800">
                 <option value="original">Original Background</option>
                 <option value="white" selected>Pure White (#FFFFFF)</option>
                 <option value="transparent">Transparent (PNG only)</option>
                 <option value="custom">Custom Color</option>
               </select>
               <div id="custom-bg-color-wrap" class="hidden flex items-center gap-2 pt-1">
-                <input id="custom-bg-color" type="color" value="#DBEAFE" class="w-9 h-8 rounded-lg border border-slate-300 cursor-pointer p-0.5 bg-white" />
-                <input id="custom-bg-hex" type="text" value="#DBEAFE" class="w-24 rounded-lg border border-slate-300 px-2 py-1 text-xs font-mono uppercase focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+                <input id="custom-bg-color" type="color" value="#DBEAFE" class="w-9 h-8 rounded-lg border border-slate-300 p-0.5 bg-white" />
+                <input id="custom-bg-hex" type="text" value="#DBEAFE" class="w-24 rounded-lg border border-slate-300 px-2 py-1 text-xs font-mono uppercase" />
               </div>
               <label class="flex items-center gap-2 pt-1 cursor-pointer select-none">
-                <input id="auto-ai-bg-toggle" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                <input id="auto-ai-bg-toggle" type="checkbox" class="rounded border-slate-300 text-indigo-600" />
                 <span class="text-xs text-slate-600">Run AI background removal on queue</span>
               </label>
             </div>
@@ -250,11 +198,11 @@
             <div class="space-y-1.5">
               <label for="export-format-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Export &amp; Naming</label>
               <div class="grid grid-cols-2 gap-2">
-                <select id="export-format-select" class="rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <select id="export-format-select" class="rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2.5 text-sm font-medium text-slate-800">
                   <option value="jpeg" selected>JPG (300 DPI)</option>
                   <option value="png">PNG (Lossless)</option>
                 </select>
-                <select id="naming-mode-select" class="rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <select id="naming-mode-select" class="rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2.5 text-sm font-medium text-slate-800">
                   <option value="original" selected>Keep Name</option>
                   <option value="sequential">Person-01...</option>
                 </select>
@@ -264,7 +212,7 @@
 
             <div class="space-y-1.5">
               <label for="max-res-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Device Memory Safety</label>
-              <select id="max-res-select" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <select id="max-res-select" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-800">
                 <option value="1600" selected>Balanced (Max 1600px working)</option>
                 <option value="2000">High Detail (Max 2000px working)</option>
                 <option value="1200">Android Low-Memory (Max 1200px)</option>
@@ -273,34 +221,19 @@
             </div>
           </div>
 
-          <div class="flex items-start gap-2.5 rounded-2xl bg-amber-50 border border-amber-200/80 px-3.5 py-2.5 text-xs text-amber-900">
-            <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="8" x2="12" y2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
-            <p><strong>Official Requirement Note:</strong> Photo presets are standard references and may not match every country or embassy rule. Always verify your destination's official passport/visa photo requirements before printing.</p>
+          <div class="rounded-2xl bg-amber-50 border border-amber-200/80 px-3.5 py-2.5 text-xs text-amber-900">
+            <strong>Official Requirement Note:</strong> Always verify your destination's official passport/visa photo requirements before printing.
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="triggerFileInput()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold transition">
-                + Add More Photos
-              </button>
-              <button id="btn-process-all" type="button" onclick="processAllPhotos()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold shadow-sm transition">
-                ▶ Process All (Queue)
-              </button>
-              <button id="btn-cancel-queue" type="button" onclick="cancelProcessingQueue()" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold transition">
-                Cancel Processing
-              </button>
+              <button type="button" onclick="triggerFileInput()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold">+ Add More Photos</button>
+              <button id="btn-process-all" type="button" onclick="processAllPhotos()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs sm:text-sm font-semibold">▶ Process All (Queue)</button>
+              <button id="btn-cancel-queue" type="button" onclick="cancelProcessingQueue()" class="hidden px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs sm:text-sm font-semibold">Cancel Processing</button>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button id="btn-download-zip" type="button" onclick="downloadAllAsZip()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold shadow-sm transition">
-                ↓ Download All ZIP
-              </button>
-              <button id="btn-clear-all" type="button" onclick="clearAllPhotos()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-200 text-slate-600 hover:text-rose-700 text-xs sm:text-sm font-semibold transition">
-                Clear All
-              </button>
+              <button id="btn-download-zip" type="button" onclick="downloadAllAsZip()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs sm:text-sm font-semibold">↓ Download All ZIP</button>
+              <button id="btn-clear-all" type="button" onclick="clearAllPhotos()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 border border-slate-200 text-slate-600 hover:text-rose-700 text-xs sm:text-sm font-semibold">Clear All</button>
             </div>
           </div>
 
@@ -313,21 +246,18 @@
               <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-indigo-600 to-blue-600 rounded-full transition-all duration-200" style="width: 0%"></div>
             </div>
           </div>
-          </div>
+        </div>
 
         <div id="empty-state" class="rounded-3xl border border-slate-200 bg-white p-10 text-center">
           <h3 class="text-base font-semibold text-slate-800 mb-1">No photos uploaded yet</h3>
           <p class="text-sm text-slate-500 max-w-md mx-auto mb-5">Upload one or multiple portraits to start cropping, removing backgrounds, and exporting print-ready passport photos.</p>
-          <button type="button" onclick="triggerFileInput()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
-            Upload Photos
-          </button>
+          <button type="button" onclick="triggerFileInput()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Upload Photos</button>
         </div>
 
         <div id="photos-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
       </div>
     </section>
-
-    <!-- Features -->
+        <!-- Features -->
     <section id="features" class="py-14 bg-white border-t border-slate-200/70">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-2xl mx-auto mb-10">
@@ -503,257 +433,7 @@
       </div>
     </div>
   </div>
-
-  <script>
-    const state = {
-      photos: [],
-      isProcessing: false,
-      cancelRequested: false,
-      aiModule: null,
-      activeEditId: null,
-      modalDraft: null,
-      isDragging: false,
-      dragStartX: 0,
-      dragStartY: 0,
-      dragOriginPanX: 0,
-      dragOriginPanY: 0,
-    };
-
-    const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
-    const DPI = 300;
-
-    const fileInput = document.getElementById('file-input');
-    const dropZone = document.getElementById('drop-zone');
-    const photosGrid = document.getElementById('photos-grid');
-    const emptyState = document.getElementById('empty-state');
-    const photoCountText = document.getElementById('photo-count-text');
-
-    const presetSelect = document.getElementById('preset-select');
-    const customSizeInputs = document.getElementById('custom-size-inputs');
-    const customW = document.getElementById('custom-w');
-    const customH = document.getElementById('custom-h');
-    const customWLabel = document.getElementById('custom-w-label');
-    const customHLabel = document.getElementById('custom-h-label');
-    const resolvedDimsText = document.getElementById('resolved-dims-text');
-
-    const bgModeSelect = document.getElementById('bg-mode-select');
-    const customBgColorWrap = document.getElementById('custom-bg-color-wrap');
-    const customBgColor = document.getElementById('custom-bg-color');
-    const customBgHex = document.getElementById('custom-bg-hex');
-    const autoAiBgToggle = document.getElementById('auto-ai-bg-toggle');
-
-    const exportFormatSelect = document.getElementById('export-format-select');
-    const namingModeSelect = document.getElementById('naming-mode-select');
-    const maxResSelect = document.getElementById('max-res-select');
-
-    const progressPanel = document.getElementById('progress-panel');
-    const progressStatusText = document.getElementById('progress-status-text');
-    const progressPercentText = document.getElementById('progress-percent-text');
-    const progressBarFill = document.getElementById('progress-bar-fill');
-
-    const btnProcessAll = document.getElementById('btn-process-all');
-    const btnCancelQueue = document.getElementById('btn-cancel-queue');
-    const btnDownloadZip = document.getElementById('btn-download-zip');
-
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const colors = {
-        success: 'bg-emerald-600 text-white',
-        error: 'bg-rose-600 text-white',
-        warning: 'bg-amber-500 text-white',
-        info: 'bg-slate-900 text-white',
-</div>
-
-        <div id="empty-state" class="rounded-3xl border border-slate-200 bg-white p-10 text-center">
-          <h3 class="text-base font-semibold text-slate-800 mb-1">No photos uploaded yet</h3>
-          <p class="text-sm text-slate-500 max-w-md mx-auto mb-5">Upload one or multiple portraits to start cropping, removing backgrounds, and exporting print-ready passport photos.</p>
-          <button type="button" onclick="triggerFileInput()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
-            Upload Photos
-          </button>
-        </div>
-
-        <div id="photos-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
-      </div>
-    </section>
-
-    <!-- Features -->
-    <section id="features" class="py-14 bg-white border-t border-slate-200/70">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-2xl mx-auto mb-10">
-          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 mb-2">Built for Speed, Accuracy &amp; Privacy</h2>
-          <p class="text-sm sm:text-base text-slate-500">Everything you need to prepare compliant passport photos right inside your browser.</p>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80">
-            <h3 class="font-bold text-slate-900 mb-1.5">100% Local Processing</h3>
-            <p class="text-sm text-slate-600">Your photos never leave your phone or computer. No servers, no cloud storage, no login.</p>
-          </div>
-          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80">
-            <h3 class="font-bold text-slate-900 mb-1.5">AI Background Removal + Manual Fallback</h3>
-            <p class="text-sm text-slate-600">Lazy-loads open-source AI segmentation with a real color-key tolerance &amp; feathering fallback.</p>
-          </div>
-          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80">
-            <h3 class="font-bold text-slate-900 mb-1.5">Exact 300 DPI Metadata</h3>
-            <p class="text-sm text-slate-600">Renders 413×531, 600×600, or custom dimensions and patches JFIF 300 DPI headers in JPGs.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- How It Works -->
-    <section id="how-it-works" class="py-14 bg-slate-50 border-t border-slate-200/70">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-indigo-600 text-white text-sm font-bold mb-3">1</span>
-          <h3 class="font-bold text-slate-900 mb-1">Upload &amp; Select Size</h3>
-          <p class="text-sm text-slate-600">Choose 35×45 mm, 2×2 inches, or custom dimensions.</p>
-        </div>
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-indigo-600 text-white text-sm font-bold mb-3">2</span>
-          <h3 class="font-bold text-slate-900 mb-1">Edit Crop &amp; Background</h3>
-          <p class="text-sm text-slate-600">Zoom, pan, remove background, or switch to pure white.</p>
-        </div>
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-indigo-600 text-white text-sm font-bold mb-3">3</span>
-          <h3 class="font-bold text-slate-900 mb-1">Export Individually or ZIP</h3>
-          <p class="text-sm text-slate-600">Download separate files or a single ZIP archive.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Privacy -->
-    <section id="privacy" class="py-14 bg-white border-t border-slate-200/70">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="rounded-3xl bg-gradient-to-br from-slate-900 to-indigo-950 text-white p-8 shadow-lg">
-          <h2 class="text-2xl font-bold mb-2">Zero-Data-Retention Privacy</h2>
-          <p class="text-sm text-slate-300 leading-relaxed">
-            All processing happens locally in your browser. Temporary object URLs are revoked via <code class="px-1.5 py-0.5 rounded bg-white/10 text-indigo-200 text-xs">URL.revokeObjectURL()</code> when you remove photos or clear the workspace.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- FAQ -->
-    <section id="faq" class="py-14 bg-slate-50 border-t border-slate-200/70">
-      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
-        <details class="bg-white rounded-2xl border border-slate-200 p-4">
-          <summary class="font-semibold text-slate-900 cursor-pointer list-none text-sm sm:text-base">Are my photos uploaded to any server?</summary>
-          <p class="mt-2 text-sm text-slate-600">No. Everything runs locally in your browser.</p>
-        </details>
-        <details class="bg-white rounded-2xl border border-slate-200 p-4">
-          <summary class="font-semibold text-slate-900 cursor-pointer list-none text-sm sm:text-base">Does Download All ZIP combine photos into a collage?</summary>
-          <p class="mt-2 text-sm text-slate-600">Never. Every photo is saved as its own separate file inside the ZIP.</p>
-        </details>
-      </div>
-    </section>
-  </main>
-
-  <!-- Footer -->
-  <footer class="bg-white border-t border-slate-200 py-7">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
-      <div class="font-semibold text-slate-800">PhotoMint Studio • Free &amp; Private</div>
-      <div class="flex items-center gap-5 text-xs sm:text-sm font-medium">
-        <button type="button" onclick="openInfoModal('privacy')" class="hover:text-indigo-600">Privacy Policy</button>
-        <button type="button" onclick="openInfoModal('terms')" class="hover:text-indigo-600">Terms</button>
-        <button type="button" onclick="openInfoModal('contact')" class="hover:text-indigo-600">Contact</button>
-      </div>
-    </div>
-  </footer>
-
-  <!-- Edit Modal -->
-  <div id="edit-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[94vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3">
-        <div class="min-w-0">
-          <h3 class="text-base font-bold text-slate-900 truncate">Edit Crop &amp; Background</h3>
-          <p id="modal-filename" class="text-xs text-slate-500 truncate"></p>
-        </div>
-        <button type="button" onclick="closeEditModal()" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">✕</button>
-      </div>
-      <div class="flex-1 overflow-y-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-7 flex flex-col items-center justify-center bg-slate-100 rounded-2xl p-4">
-          <div class="relative checkerboard rounded-xl overflow-hidden shadow-md border border-slate-300 max-w-full" style="max-height: 400px;">
-            <canvas id="edit-canvas" class="block cursor-grab active:cursor-grabbing touch-none max-w-full h-auto"></canvas>
-          </div>
-          <p class="mt-2 text-[11px] text-slate-500 text-center">Drag on photo to reposition • Dashed guide centers head &amp; eyes</p>
-        </div>
-        <div class="lg:col-span-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Crop &amp; Position</h4>
-            <button type="button" onclick="resetModalCrop()" class="text-xs font-semibold text-indigo-600 hover:underline">Reset Crop</button>
-          </div>
-          <div>
-            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1"><span>Zoom</span><span id="modal-zoom-val">1.00×</span></div>
-            <input id="modal-zoom" type="range" min="1" max="4" step="0.02" value="1" class="w-full" />
-          </div>
-          <div>
-            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1"><span>Horizontal (X)</span><span id="modal-panx-val">0</span></div>
-            <input id="modal-panx" type="range" min="-500" max="500" step="1" value="0" class="w-full" />
-          </div>
-          <div>
-            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1"><span>Vertical (Y)</span><span id="modal-pany-val">0</span></div>
-            <input id="modal-pany" type="range" min="-500" max="500" step="1" value="0" class="w-full" />
-          </div>
-          <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
-            <input id="modal-show-guide" type="checkbox" checked class="rounded border-slate-300 text-indigo-600" />
-            Show head &amp; eye alignment guide
-          </label>
-          <hr class="border-slate-200" />
-          <button type="button" id="modal-ai-btn" onclick="runAiBgRemovalInModal()" class="w-full px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">
-            Apply AI Background Removal
-          </button>
-          <div id="modal-ai-status" class="hidden rounded-xl px-3 py-2 text-xs font-medium border"></div>
-          <select id="modal-bg-mode" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-800">
-            <option value="original">Original Background</option>
-            <option value="white">Pure White (#FFFFFF)</option>
-            <option value="transparent">Transparent (PNG)</option>
-            <option value="custom">Custom Color</option>
-          </select>
-          <div id="modal-bg-color-wrap" class="hidden flex items-center gap-2">
-            <input id="modal-bg-color" type="color" value="#DBEAFE" class="w-9 h-8 rounded-lg border border-slate-300 p-0.5" />
-            <span class="text-xs text-slate-600">Pick custom color</span>
-          </div>
-          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-slate-700">Manual Bg Removal (Fallback)</span>
-              <label class="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
-                <input id="modal-manual-enable" type="checkbox" class="rounded border-slate-300 text-indigo-600" />
-                Enable
-              </label>
-            </div>
-            <div>
-              <div class="flex justify-between text-[11px] text-slate-600"><span>Tolerance</span><span id="modal-tolerance-val">28</span></div>
-              <input id="modal-tolerance" type="range" min="5" max="120" step="1" value="28" class="w-full" />
-            </div>
-            <div>
-              <div class="flex justify-between text-[11px] text-slate-600"><span>Edge Feather</span><span id="modal-feather-val">18</span></div>
-              <input id="modal-feather" type="range" min="0" max="60" step="1" value="18" class="w-full" />
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2.5">
-        <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-sm font-semibold">Cancel</button>
-        <button type="button" onclick="saveEditModal()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Apply &amp; Save</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Info Modal -->
-  <div id="info-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 id="info-modal-title" class="text-lg font-bold text-slate-900">Info</h3>
-        <button type="button" onclick="closeInfoModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
-      </div>
-      <div id="info-modal-body" class="text-sm text-slate-600 leading-relaxed space-y-3"></div>
-      <div class="pt-2 flex justify-end">
-        <button type="button" onclick="closeInfoModal()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
+    <script>
     const state = {
       photos: [],
       isProcessing: false,
@@ -890,6 +570,13 @@
       if (e.dataTransfer && e.dataTransfer.files) handleFiles(e.dataTransfer.files);
     });
 
+    function isSupportedImageFile(file) {
+      const type = (file.type || '').toLowerCase();
+      if (ALLOWED_TYPES.includes(type)) return true;
+      const name = (file.name || '').toLowerCase();
+      return /\.(jpe?g|png|webp)$/.test(name);
+    }
+
     function fileToDataUrl(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -900,46 +587,51 @@
     }
 
     async function handleFiles(fileList) {
-      const files = Array.from(fileList);
+      const files = Array.from(fileList || []);
       let added = 0, rejected = 0;
 
       for (const file of files) {
-        if (!ALLOWED_TYPES.includes((file.type || '').toLowerCase())) {
-          rejected++;
-          continue;
-        }
-        const id = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-        const originalUrl = URL.createObjectURL(file);
+        try {
+          if (!isSupportedImageFile(file)) {
+            rejected++;
+            continue;
+          }
+          const id = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+          const originalUrl = URL.createObjectURL(file);
 
-        state.photos.push({
-          id,
-          file,
-          name: file.name,
-          size: file.size,
-          originalUrl,
-          fallbackDataUrl: null,
-          aiRemovedUrl: null,
-          processedUrl: null,
-processedBlob: null,
-          processedExt: 'jpg',
-          status: 'ready',
-          errorMsg: '',
-          viewMode: 'auto',
-          crop: { zoom: 1, panX: 0, panY: 0 },
-          bgMode: bgModeSelect.value,
-          bgColor: customBgColor.value,
-          manualBgEnabled: false,
-          manualTolerance: 28,
-          manualFeather: 18,
-        });
-        added++;
+          state.photos.push({
+            id,
+            file,
+            name: file.name || 'photo.jpg',
+            size: file.size || 0,
+            originalUrl,
+            fallbackDataUrl: null,
+            aiRemovedUrl: null,
+            processedUrl: null,
+            processedBlob: null,
+            processedExt: 'jpg',
+            status: 'ready',
+            errorMsg: '',
+            viewMode: 'auto',
+            crop: { zoom: 1, panX: 0, panY: 0 },
+            bgMode: bgModeSelect.value,
+            bgColor: customBgColor.value,
+            manualBgEnabled: false,
+            manualTolerance: 28,
+            manualFeather: 18,
+          });
+          added++;
+        } catch (_) {
+          rejected++;
+        }
       }
 
-      if (rejected > 0) showToast(`${rejected} unsupported file(s) skipped.`, 'error');
+      if (rejected > 0) showToast(`${rejected} unsupported file(s) skipped. Use JPG, PNG, or WEBP.`, 'error');
       if (added > 0) {
         showToast(`Added ${added} photo${added > 1 ? 's' : ''}.`, 'success');
         renderGrid();
-        document.getElementById('workspace').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const ws = document.getElementById('workspace');
+        if (ws) ws.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
 
@@ -1279,8 +971,8 @@ processedBlob: null,
       } finally {
         btnDownloadZip.disabled = false;
       }
-          }
-  // Modal logic
+    }
+
     const editModal = document.getElementById('edit-modal');
     const editCanvas = document.getElementById('edit-canvas');
     const editCtx = editCanvas.getContext('2d');
@@ -1333,8 +1025,7 @@ processedBlob: null,
       modalAiStatus.classList.add('hidden');
       editModal.classList.remove('hidden');
       await refreshModalSourceCanvas(photo);
-      drawEditCanvas();
-    }
+      drawEditCanvas();}
 
     async function refreshModalSourceCanvas(photo) {
       const src = (state.modalDraft.bgMode !== 'original' && photo.aiRemovedUrl) ? photo.aiRemovedUrl : photo.originalUrl;
